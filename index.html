@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6d5845">
+  <title>Casa Nobre | Painel Administrativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-mark">CN</div>
+      <p class="eyebrow">GESTÃO DA LOJA</p>
+      <h1>Casa Nobre</h1>
+      <p class="muted">Entre para administrar seus produtos e links de afiliado.</p>
+      <form id="loginForm">
+        <label>E-mail<input id="email" type="email" autocomplete="username" required placeholder="seu@email.com"></label>
+        <label>Senha<input id="password" type="password" autocomplete="current-password" required placeholder="Sua senha"></label>
+        <button class="btn primary full" type="submit" id="loginButton">Entrar no painel</button>
+        <p id="loginMessage" class="message" role="status"></p>
+      </form>
+      <small class="muted">Configure a conexão com seu Supabase antes do primeiro acesso.</small>
+    </div>
+  </section>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand"><div class="brand-mark small">CN</div><div><strong>Casa Nobre</strong><small>PAINEL ADMINISTRATIVO</small></div></div>
+      <nav>
+        <button class="nav-link active" data-page="dashboard"><span>⌂</span> Visão geral</button>
+        <button class="nav-link" data-page="products"><span>▦</span> Produtos</button>
+        <button class="nav-link" data-page="categories"><span>◇</span> Categorias</button>
+        <button class="nav-link" data-page="settings"><span>⚙</span> Configurações</button>
+      </nav>
+      <div class="side-bottom"><span class="connection-dot"></span><span id="connectionStatus">Conectando...</span><button id="logoutButton" class="logout">Sair da conta ↗</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><button id="menuButton" class="menu-button" aria-label="Abrir menu">☰</button><div><p class="eyebrow">CASA NOBRE</p><h2 id="pageTitle">Visão geral</h2></div><div class="user-chip">Administrador</div></header>
+
+      <section id="page-dashboard" class="page active">
+        <div class="welcome"><div><p class="eyebrow">SEU NEGÓCIO EM UM SÓ LUGAR</p><h1>Bem-vindo à Casa Nobre.</h1><p>Gerencie seu catálogo e seus links de afiliado do Mercado Livre.</p></div><span class="welcome-icon">⌂</span></div>
+        <div class="stats">
+          <article class="stat"><span>Produtos cadastrados</span><strong id="statProducts">0</strong><small>Itens no seu catálogo</small></article>
+          <article class="stat"><span>Produtos ativos</span><strong id="statActive">0</strong><small>Visíveis na loja</small></article>
+          <article class="stat"><span>Com link de afiliado</span><strong id="statLinks">0</strong><small>Prontos para direcionar</small></article>
+          <article class="stat"><span>Categorias</span><strong id="statCategories">0</strong><small>Categorias cadastradas</small></article>
+        </div>
+        <div class="panel recent-panel"><div class="panel-head"><div><h3>Produtos recentes</h3><p>Últimos itens do seu catálogo.</p></div><button class="btn outline" data-go="products">Ver produtos</button></div><div id="recentProducts" class="recent-list"><p class="empty">Conecte o Supabase para carregar os produtos.</p></div></div>
+        <div class="notice"><strong>Como funciona:</strong> cadastre a imagem, o preço e seu link de afiliado. O site público poderá exibir o botão “Ver produto no Mercado Livre”, direcionando o visitante ao link informado.</div>
+      </section>
+
+      <section id="page-products" class="page">
+        <div class="page-heading"><div><p class="eyebrow">CATÁLOGO</p><h1>Produtos</h1><p>Cadastre e organize os produtos divulgados na Casa Nobre.</p></div><button id="addProduct" class="btn primary">＋ Novo produto</button></div>
+        <div class="toolbar"><input id="searchProducts" type="search" placeholder="Buscar por nome, marca ou palavra-chave"><select id="filterCategory"><option value="">Todas as categorias</option></select><select id="filterStatus"><option value="">Todos os status</option><option value="true">Ativos</option><option value="false">Inativos</option></select></div>
+        <div class="panel table-panel"><div class="panel-head"><div><h3>Seu catálogo</h3><p id="productCount">0 produtos</p></div></div><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Link afiliado</th><th>Status</th><th>Ações</th></tr></thead><tbody id="productsTable"><tr><td colspan="6" class="empty">Nenhum produto carregado.</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="page-categories" class="page">
+        <div class="page-heading"><div><p class="eyebrow">ORGANIZAÇÃO</p><h1>Categorias</h1><p>Organize os produtos por ambientes e tipos.</p></div></div>
+        <div class="category-layout"><form id="categoryForm" class="panel category-form"><h3 id="categoryFormTitle">Nova categoria</h3><label>Nome da categoria<input id="categoryName" required maxlength="70" placeholder="Ex.: Decoração"></label><label>Ícone ou emoji<input id="categoryIcon" maxlength="8" placeholder="◇"></label><label>Ordem de exibição<input id="categoryOrder" type="number" min="0" value="0"></label><button class="btn primary full" type="submit">Salvar categoria</button><button class="btn text full hidden" id="cancelCategory" type="button">Cancelar edição</button><p id="categoryMessage" class="message"></p></form><div class="panel table-panel"><div class="panel-head"><div><h3>Categorias cadastradas</h3><p>Ative ou desative conforme necessário.</p></div></div><div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Ordem</th><th>Status</th><th>Ações</th></tr></thead><tbody id="categoriesTable"><tr><td colspan="4" class="empty">Nenhuma categoria cadastrada.</td></tr></tbody></table></div></div></div>
+      </section>
+
+      <section id="page-settings" class="page">
+        <div class="page-heading"><div><p class="eyebrow">PREFERÊNCIAS</p><h1>Configurações</h1><p>Informações básicas e orientações de integração.</p></div></div>
+        <div class="panel settings-panel"><h3>Identidade da loja</h3><label>Nome da loja<input id="storeName" value="Casa Nobre"></label><label>Descrição curta<input id="storeDescription" placeholder="Elegância e inspiração para seu lar"></label><button id="saveSettings" class="btn primary">Salvar neste navegador</button><p id="settingsMessage" class="message"></p></div>
+        <div class="notice"><strong>Importante sobre afiliados:</strong> use o link gerado pela sua conta/programa de afiliados. Não substitua por um link comum do produto se quiser manter o rastreamento da comissão. Confira também as regras e a disponibilidade do produto no Mercado Livre.</div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="productDialog" class="modal">
+    <form id="productForm" class="modal-card">
+      <div class="modal-head"><div><p class="eyebrow">CATÁLOGO CASA NOBRE</p><h2 id="modalTitle">Cadastrar produto</h2><p>Preencha os dados que aparecerão na loja.</p></div><button type="button" id="closeModal" class="close" aria-label="Fechar">×</button></div>
+      <div class="form-grid">
+        <label class="span-2">Nome do produto *<input id="productName" required maxlength="140" placeholder="Ex.: Luminária de mesa moderna"></label>
+        <label>Marca<input id="productBrand" maxlength="100" placeholder="Marca"></label>
+        <label>Categoria *<select id="productCategory" required><option value="">Selecione</option></select></label>
+        <label>Preço (R$)<input id="productPrice" type="number" min="0" step="0.01" placeholder="0,00"></label>
+        <label>Status<select id="productActive"><option value="true">Ativo</option><option value="false">Inativo</option></select></label>
+        <label class="span-2">Imagem do produto<input id="productImage" type="file" accept="image/png,image/jpeg,image/webp,image/avif"><small>JPG, PNG, WEBP ou AVIF. Máximo de 5 MB.</small></label>
+        <label class="span-2">URL da imagem (opcional)<input id="productImageUrl" type="url" placeholder="https://..."><small>Use este campo se a imagem já estiver hospedada publicamente. Se enviar um arquivo, ele terá prioridade.</small></label>
+        <label class="span-2 affiliate-field">Link de afiliado do Mercado Livre *<input id="productAffiliate" type="url" required placeholder="https://www.mercadolivre.com.br/..."><small>Insira seu link de afiliado completo. Ele será usado no botão de compra da loja.</small></label>
+        <label class="span-2">Descrição<textarea id="productDescription" rows="4" maxlength="2000" placeholder="Descreva os detalhes e benefícios do produto."></textarea></label>
+        <label class="span-2">Palavras-chave<input id="productKeywords" maxlength="300" placeholder="Ex.: decoração, sala, iluminação"></label>
+      </div>
+      <p id="productMessage" class="message"></p>
+      <div class="modal-actions"><button type="button" id="cancelModal" class="btn outline">Cancelar</button><button id="saveProduct" class="btn primary" type="submit">Salvar produto</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
