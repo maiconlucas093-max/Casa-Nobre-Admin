@@ -8,24 +8,27 @@ let products=[],categories=[],editingProduct=null,editingCategory=null;
 const money=v=>v===null||v===""||v===undefined?"A consultar":Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)};
+
 function validAffiliate(url) {
   try {
     const u = new URL(url);
     const host = u.hostname.toLowerCase();
-    
+
     const validHost =
+      host === "meli.la" ||
       host === "mercadolivre.com.br" ||
       host.endsWith(".mercadolivre.com.br") ||
       host === "mercadolivre.com" ||
       host.endsWith(".mercadolivre.com") ||
       host === "mercadolibre.com" ||
       host.endsWith(".mercadolibre.com");
-    
+
     return u.protocol === "https:" && validHost;
   } catch {
     return false;
   }
 }
+
 function setPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("pageTitle").textContent=({dashboard:"Visão geral",products:"Produtos",categories:"Categorias",settings:"Configurações"})[name];$("sidebar").classList.remove("open")}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.go)));
