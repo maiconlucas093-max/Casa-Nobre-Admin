@@ -88,7 +88,8 @@ function openProduct(id=null){editingProduct=id?products.find(p=>String(p.id)===
 function closeProduct(){$("productDialog").close();editingProduct=null}
 $("closeModal").addEventListener("click",closeProduct);$("cancelModal").addEventListener("click",closeProduct);
 $("productForm").addEventListener("submit",async e=>{e.preventDefault();if(!client)return $("productMessage").textContent="Configure o Supabase antes de salvar.";
- const name=$("productName").value.trim(),category=$("productCategory").value,affiliate=$("productAffiliate").value.trim(),price=$("productPrice").value===""?null:Number($("productPrice").value),file=$("productImage").files[0];
+ const name=$("productName").value.trim(),category=$("productCategory").value,affiliate=$("productAffiliate").value.trim(),price=$("productPrice").value===""?0:Number($("productPrice").value),file=$("productImage").files[0];
+
  if(!name||!category||!affiliate||!validAffiliate(affiliate))return $("productMessage").textContent="Informe nome, categoria e um link HTTPS válido do Mercado Livre.";
  if(price!==null&&(!Number.isFinite(price)||price<0))return $("productMessage").textContent="Informe um preço válido.";
  if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024))return $("productMessage").textContent="A imagem deve ser JPG, PNG ou WEBP e ter até 5 MB.";
