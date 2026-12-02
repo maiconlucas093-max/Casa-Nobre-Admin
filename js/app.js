@@ -13,7 +13,37 @@ function setPage(name){document.querySelectorAll(".page").forEach(p=>p.classList
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.go)));
 $("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-function showApp(user){$("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");$("connectionStatus").textContent="Supabase conectado";$("connectionStatus").previousElementSibling.style.background="#83b99a";loadData().catch(e=>toast("Erro ao carregar dados: "+e.message))}
+
+async function showApp(user) {
+  try {
+    const { data, error } = await client.rpc("is_casa_nobre_admin");
+
+    if (error) throw error;
+
+    if (data !== true) {
+      await client.auth.signOut();
+      showLogin("Esta conta não tem permissão de administrador.");
+      return;
+    }
+
+    $("loginScreen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+
+    $("connectionStatus").textContent = "Supabase conectado";
+    $("connectionStatus").previousElementSibling.style.background = "#83b99a";
+
+    loadData().catch(e => {
+      toast("Erro ao carregar dados: " + e.message);
+    });
+
+  } catch (err) {
+    await client.auth.signOut().catch(() => {});
+    showLogin(
+      "Não foi possível validar a permissão administrativa: " + err.message
+    );
+  }
+}
+
 function showLogin(msg=""){$("app").classList.add("hidden");$("loginScreen").classList.remove("hidden");$("loginMessage").textContent=msg}
 async function loadData(){
  if(!client)throw new Error("Configure js/config.js com os dados do Supabase Casa Nobre.");
