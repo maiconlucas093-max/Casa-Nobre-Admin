@@ -91,7 +91,7 @@ $("productForm").addEventListener("submit",async e=>{e.preventDefault();if(!clie
  const name=$("productName").value.trim(),category=$("productCategory").value,affiliate=$("productAffiliate").value.trim(),price=$("productPrice").value===""?null:Number($("productPrice").value),file=$("productImage").files[0];
  if(!name||!category||!affiliate||!validAffiliate(affiliate))return $("productMessage").textContent="Informe nome, categoria e um link HTTPS válido do Mercado Livre.";
  if(price!==null&&(!Number.isFinite(price)||price<0))return $("productMessage").textContent="Informe um preço válido.";
- if(file&&(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>5*1024*1024))return $("productMessage").textContent="A imagem deve ser JPG, PNG, WEBP ou AVIF e ter até 5 MB.";
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024))return $("productMessage").textContent="A imagem deve ser JPG, PNG ou WEBP e ter até 5 MB.";
  const btn=$("saveProduct");btn.disabled=true;btn.textContent="Salvando...";
  try{
   let image=$("productImageUrl").value.trim()||editingProduct?.image_url||null;
